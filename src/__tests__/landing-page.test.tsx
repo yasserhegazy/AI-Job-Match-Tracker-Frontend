@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-// Test the landing page sections render.
-// Since the landing page uses Next.js Link and icons, we test the raw components.
-// We import the page as a React component.
 import LandingPage from "@/app/(marketing)/page";
 
 describe("Landing Page", () => {
@@ -14,16 +11,20 @@ describe("Landing Page", () => {
 
   it("renders CTA buttons", () => {
     render(<LandingPage />);
-    expect(screen.getByText(/start free/i)).toBeInTheDocument();
-    expect(screen.getByText(/see how it works/i)).toBeInTheDocument();
+    const startLinks = screen.getAllByText(/start free/i);
+    expect(startLinks.length).toBeGreaterThan(0);
+    const howItWorksLinks = screen.getAllByText(/see how it works/i);
+    expect(howItWorksLinks.length).toBeGreaterThan(0);
   });
 
   it("renders feature cards", () => {
     render(<LandingPage />);
-    expect(screen.getByText("AI Match Analysis")).toBeInTheDocument();
-    expect(screen.getByText("Tailored ATS Resumes")).toBeInTheDocument();
-    expect(screen.getByText("Gap Analysis & Insights")).toBeInTheDocument();
-    expect(screen.getByText("Smart Cover Letters")).toBeInTheDocument();
+    expect(screen.getByText("AI Match Scoring")).toBeInTheDocument();
+    expect(screen.getByText("ATS Resume Generation")).toBeInTheDocument();
+    expect(screen.getByText("Gap Analysis")).toBeInTheDocument();
+    expect(screen.getByText("Cover Letter Generation")).toBeInTheDocument();
+    expect(screen.getByText("Job Tracking Pipeline")).toBeInTheDocument();
+    expect(screen.getByText("Profile Intelligence")).toBeInTheDocument();
   });
 
   it("renders how-it-works steps", () => {
@@ -33,8 +34,27 @@ describe("Landing Page", () => {
     expect(screen.getByText("Get Your Match Score")).toBeInTheDocument();
   });
 
+  it("renders pain section", () => {
+    render(<LandingPage />);
+    expect(
+      screen.getByText(/shouldn't feel like guesswork/i),
+    ).toBeInTheDocument();
+  });
+
+  it("renders solution section", () => {
+    render(<LandingPage />);
+    expect(screen.getByText(/precision strike/i)).toBeInTheDocument();
+  });
+
+  it("renders stats section", () => {
+    render(<LandingPage />);
+    expect(screen.getByText("50+")).toBeInTheDocument();
+  });
+
   it("renders final CTA section", () => {
     render(<LandingPage />);
-    expect(screen.getByText(/ready to stand out/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/your next role is one upload away/i),
+    ).toBeInTheDocument();
   });
 });
