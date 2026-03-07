@@ -3,6 +3,7 @@ import type {
   LoginRequest,
   RegisterRequest,
   ForgotPasswordRequest,
+  ResetPasswordRequest,
   AuthResponse,
   MessageResponse,
   UserResponse,
@@ -34,6 +35,14 @@ export const authService = {
 
   forgotPassword(data: ForgotPasswordRequest) {
     return httpClient<MessageResponse>("/auth/forgot-password", {
+      method: "POST",
+      body: data,
+      auth: false,
+    });
+  },
+
+  resetPassword(data: ResetPasswordRequest) {
+    return httpClient<MessageResponse>("/auth/reset-password", {
       method: "POST",
       body: data,
       auth: false,

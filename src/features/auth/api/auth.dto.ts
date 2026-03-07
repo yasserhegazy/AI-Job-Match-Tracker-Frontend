@@ -13,6 +13,12 @@ export interface ForgotPasswordRequest {
   email: string;
 }
 
+export interface ResetPasswordRequest {
+  uid: string;
+  token: string;
+  password: string;
+}
+
 export interface AuthResponse {
   user: UserResponse;
   access: string;
