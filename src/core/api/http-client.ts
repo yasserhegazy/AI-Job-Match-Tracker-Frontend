@@ -1,5 +1,10 @@
 import { appConfig } from "@/core/config/app-config";
-import { getAccessToken, getRefreshToken, setTokens, clearTokens } from "@/core/auth/session";
+import {
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+  clearTokens,
+} from "@/core/auth/session";
 
 type RequestOptions = {
   method?: string;
@@ -18,28 +23,41 @@ class ApiError extends Error {
   }
 }
 
+// Mutex to prevent concurrent token refresh requests
+let refreshPromise: Promise<string | null> | null = null;
+
 async function refreshAccessToken(): Promise<string | null> {
-  const refresh = getRefreshToken();
-  if (!refresh) return null;
+  if (refreshPromise) return refreshPromise;
 
-  try {
-    const res = await fetch(`${appConfig.apiBaseUrl}/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh }),
-    });
+  refreshPromise = (async () => {
+    const refresh = getRefreshToken();
+    if (!refresh) return null;
 
-    if (!res.ok) {
+    try {
+      const res = await fetch(`${appConfig.apiBaseUrl}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh }),
+      });
+
+      if (!res.ok) {
+        clearTokens();
+        return null;
+      }
+
+      const data = await res.json();
+      setTokens(data.access, data.refresh);
+      return data.access;
+    } catch {
       clearTokens();
       return null;
     }
+  })();
 
-    const data = await res.json();
-    setTokens(data.access, data.refresh);
-    return data.access;
-  } catch {
-    clearTokens();
-    return null;
+  try {
+    return await refreshPromise;
+  } finally {
+    refreshPromise = null;
   }
 }
 

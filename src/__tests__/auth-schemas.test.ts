@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { loginSchema, registerSchema, forgotPasswordSchema } from "@/features/auth/schemas/auth.schema";
+import {
+  loginSchema,
+  registerSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from "@/features/auth/schemas/auth.schema";
 
 describe("Login Schema Validation", () => {
   it("accepts valid login data", () => {
@@ -90,6 +95,40 @@ describe("Forgot Password Schema Validation", () => {
   it("rejects invalid email", () => {
     const result = forgotPasswordSchema.safeParse({
       email: "not-valid",
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("Reset Password Schema Validation", () => {
+  it("accepts valid reset password data", () => {
+    const result = resetPasswordSchema.safeParse({
+      password: "newsecurepass123",
+      confirmPassword: "newsecurepass123",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects short password", () => {
+    const result = resetPasswordSchema.safeParse({
+      password: "short",
+      confirmPassword: "short",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects password mismatch", () => {
+    const result = resetPasswordSchema.safeParse({
+      password: "newsecurepass123",
+      confirmPassword: "differentpass",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects empty confirm password", () => {
+    const result = resetPasswordSchema.safeParse({
+      password: "newsecurepass123",
+      confirmPassword: "",
     });
     expect(result.success).toBe(false);
   });
