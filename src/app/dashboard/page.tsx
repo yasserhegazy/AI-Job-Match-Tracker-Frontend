@@ -1,24 +1,67 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
-import { Sparkles } from "lucide-react";
+"use client";
+
+import { LoadingSpinner } from "@/shared/ui/loading-spinner";
+import { useDashboardData } from "./_hooks/use-dashboard-data";
+import { WelcomeHero } from "./_components/welcome-hero";
+import { StatsRow } from "./_components/stats-row";
+import { ProfileCompletionCard } from "./_components/profile-completion-card";
+import { ResumesCard } from "./_components/resumes-card";
+import { QuickActions } from "./_components/quick-actions";
+import { AllSetBanner } from "./_components/all-set-banner";
 
 export default function DashboardPage() {
+  const {
+    profile,
+    profileLoading,
+    resumes,
+    resumesLoading,
+    completionPct,
+    checklist,
+    completedSteps,
+    nextStep,
+    setDefault,
+    archiveResume,
+  } = useDashboardData();
+
+  if (profileLoading && !profile) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <LoadingSpinner className="h-8 w-8" />
+      </div>
+    );
+  }
+
+  const isComplete = completionPct === 100;
+
   return (
-    <div className="flex flex-col items-center justify-center py-20">
-      <Card className="max-w-lg text-center">
-        <CardHeader>
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-            <Sparkles className="h-8 w-8 text-primary" />
-          </div>
-          <CardTitle className="text-2xl">Welcome to JobMatchAI</CardTitle>
-          <CardDescription>
-            Your career intelligence dashboard is coming soon. In the next sprint, you&apos;ll be able to upload
-            your resume, track jobs, and get AI-powered match scores.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted">Sprint 2 will bring the full dashboard experience.</p>
-        </CardContent>
-      </Card>
+    <div className="space-y-6">
+      <WelcomeHero
+        fullName={profile?.fullName || ""}
+        headline={profile?.headline || ""}
+        completionPct={completionPct}
+      />
+
+      <StatsRow
+        completedSteps={completedSteps}
+        resumeCount={resumes.length}
+        nextStep={nextStep}
+      />
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <ProfileCompletionCard
+          completionPct={completionPct}
+          checklist={checklist}
+        />
+        <ResumesCard
+          resumes={resumes}
+          loading={resumesLoading}
+          onSetDefault={setDefault}
+          onArchive={archiveResume}
+        />
+      </div>
+
+      {!isComplete && <QuickActions />}
+      {isComplete && resumes.length > 0 && <AllSetBanner />}
     </div>
   );
 }
