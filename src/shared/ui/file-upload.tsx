@@ -13,25 +13,60 @@ interface FileUploadProps {
   error?: string;
 }
 
+const ALLOWED_EXTENSIONS: Record<string, string[]> = {
+  ".pdf,.docx": [".pdf", ".docx"],
+};
+
+function getAcceptedExtensions(accept: string): string[] {
+  return (
+    ALLOWED_EXTENSIONS[accept] ??
+    accept.split(",").map((s) => s.trim().toLowerCase())
+  );
+}
+
 function FileUpload({
   accept = ".pdf,.docx",
   maxSize = 10 * 1024 * 1024,
   onFileSelect,
   disabled = false,
   className,
-  error,
+  error: externalError,
 }: FileUploadProps) {
   const [isDragOver, setIsDragOver] = React.useState(false);
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const [validationError, setValidationError] = React.useState<string | null>(
+    null,
+  );
   const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const error = externalError || validationError;
 
   const handleFile = React.useCallback(
     (file: File) => {
-      if (file.size > maxSize) return;
+      setValidationError(null);
+
+      // Validate file type
+      const ext = "." + file.name.split(".").pop()?.toLowerCase();
+      const accepted = getAcceptedExtensions(accept);
+      if (!accepted.includes(ext)) {
+        setValidationError(
+          `Invalid file type. Accepted: ${accepted.join(", ")}`,
+        );
+        return;
+      }
+
+      // Validate file size
+      if (file.size > maxSize) {
+        setValidationError(
+          `File is too large. Maximum size is ${Math.round(maxSize / 1024 / 1024)}MB.`,
+        );
+        return;
+      }
+
       setSelectedFile(file);
       onFileSelect(file);
     },
-    [maxSize, onFileSelect],
+    [accept, maxSize, onFileSelect],
   );
 
   const handleDrop = React.useCallback(
@@ -54,6 +89,7 @@ function FileUpload({
 
   const clearFile = React.useCallback(() => {
     setSelectedFile(null);
+    setValidationError(null);
     if (inputRef.current) inputRef.current.value = "";
   }, []);
 

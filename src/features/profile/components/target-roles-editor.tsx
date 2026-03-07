@@ -28,12 +28,21 @@ export function TargetRolesEditor({
   loading,
   onSave,
 }: TargetRolesEditorProps) {
+  const rolesKey = roles.map((r) => r.roleName).join(",");
+  const [prevRolesKey, setPrevRolesKey] = useState(rolesKey);
   const [localRoles, setLocalRoles] = useState<string[]>(
     roles.map((r) => r.roleName),
   );
   const [inputValue, setInputValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+
+  // Sync from props during render when roles change
+  if (rolesKey !== prevRolesKey) {
+    setPrevRolesKey(rolesKey);
+    setLocalRoles(roles.map((r) => r.roleName));
+    setDirty(false);
+  }
 
   const addRole = () => {
     const trimmed = inputValue.trim();

@@ -15,9 +15,11 @@ export interface Profile {
 
 export interface ProfileCompletionStatus {
   hasBasics: boolean;
+  hasTargetRoles: boolean;
   hasSkills: boolean;
   hasExperience: boolean;
   hasEducation: boolean;
+  hasProjects: boolean;
   hasResume: boolean;
   percentage: number;
 }
@@ -32,6 +34,8 @@ export interface ProfileSkill {
   id: string;
   skillId: string;
   skillName: string;
+  skillSlug: string;
+  skillCategory: string;
   proficiencyLevel: string;
   isPrimary: boolean;
 }
