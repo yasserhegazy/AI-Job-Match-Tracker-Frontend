@@ -120,7 +120,9 @@ export function CreateJobForm({ onCreated }: CreateJobFormProps) {
             </div>
           )}
 
-          {(fieldError || error) && <FormMessage error>{fieldError || error}</FormMessage>}
+          {(fieldError || error) && (
+            <FormMessage variant="error">{fieldError || error}</FormMessage>
+          )}
 
           <Button type="submit" loading={loading}>
             Create job
