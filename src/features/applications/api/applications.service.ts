@@ -1,4 +1,5 @@
 import { httpClient } from "@/core/api/http-client";
+import type { ServiceRequestOptions } from "@/core/api/types";
 import type {
   Application,
   ApplicationEvent,
@@ -25,42 +26,57 @@ function buildQuery(filters?: ListApplicationsFilters) {
 }
 
 export const applicationsService = {
-  list(filters?: ListApplicationsFilters) {
-    return httpClient<Application[]>(`/applications${buildQuery(filters)}`);
+  list(filters?: ListApplicationsFilters, options?: ServiceRequestOptions) {
+    return httpClient<Application[]>(`/applications${buildQuery(filters)}`, options);
   },
 
-  create(data: CreateApplicationRequest) {
+  create(data: CreateApplicationRequest, options?: ServiceRequestOptions) {
     return httpClient<Application>("/applications", {
       method: "POST",
       body: data,
+      ...options,
     });
   },
 
-  getById(applicationId: string) {
-    return httpClient<Application>(`/applications/${applicationId}`);
+  getById(applicationId: string, options?: ServiceRequestOptions) {
+    return httpClient<Application>(`/applications/${applicationId}`, options);
   },
 
-  update(applicationId: string, data: UpdateApplicationRequest) {
+  update(
+    applicationId: string,
+    data: UpdateApplicationRequest,
+    options?: ServiceRequestOptions,
+  ) {
     return httpClient<Application>(`/applications/${applicationId}`, {
       method: "PATCH",
       body: data,
+      ...options,
     });
   },
 
-  remove(applicationId: string) {
+  remove(applicationId: string, options?: ServiceRequestOptions) {
     return httpClient<void>(`/applications/${applicationId}`, {
       method: "DELETE",
+      ...options,
     });
   },
 
-  listNotes(applicationId: string) {
-    return httpClient<ApplicationNote[]>(`/applications/${applicationId}/notes`);
+  listNotes(applicationId: string, options?: ServiceRequestOptions) {
+    return httpClient<ApplicationNote[]>(
+      `/applications/${applicationId}/notes`,
+      options,
+    );
   },
 
-  createNote(applicationId: string, data: CreateApplicationNoteRequest) {
+  createNote(
+    applicationId: string,
+    data: CreateApplicationNoteRequest,
+    options?: ServiceRequestOptions,
+  ) {
     return httpClient<ApplicationNote>(`/applications/${applicationId}/notes`, {
       method: "POST",
       body: data,
+      ...options,
     });
   },
 
@@ -68,29 +84,40 @@ export const applicationsService = {
     applicationId: string,
     noteId: string,
     data: UpdateApplicationNoteRequest,
+    options?: ServiceRequestOptions,
   ) {
     return httpClient<ApplicationNote>(
       `/applications/${applicationId}/notes/${noteId}`,
       {
         method: "PATCH",
         body: data,
+        ...options,
       },
     );
   },
 
-  removeNote(applicationId: string, noteId: string) {
+  removeNote(
+    applicationId: string,
+    noteId: string,
+    options?: ServiceRequestOptions,
+  ) {
     return httpClient<void>(`/applications/${applicationId}/notes/${noteId}`, {
       method: "DELETE",
+      ...options,
     });
   },
 
-  listEvents(applicationId: string) {
-    return httpClient<ApplicationEvent[]>(`/applications/${applicationId}/events`);
+  listEvents(applicationId: string, options?: ServiceRequestOptions) {
+    return httpClient<ApplicationEvent[]>(
+      `/applications/${applicationId}/events`,
+      options,
+    );
   },
 
-  listHistory(applicationId: string) {
+  listHistory(applicationId: string, options?: ServiceRequestOptions) {
     return httpClient<ApplicationHistoryItem[]>(
       `/applications/${applicationId}/history`,
+      options,
     );
   },
 };
