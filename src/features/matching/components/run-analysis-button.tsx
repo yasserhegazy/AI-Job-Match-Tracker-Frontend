@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { Button, Card, CardContent, Input, Label } from "@/shared/ui";
 import { useToast } from "@/shared/ui/toast";
 import { useRunAnalysis } from "../hooks/use-run-analysis";
@@ -19,7 +20,7 @@ export function RunAnalysisButton({ onCompleted }: RunAnalysisButtonProps) {
   const { runAnalysis, running } = useRunAnalysis();
   const { toast } = useToast();
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
 
@@ -29,7 +30,7 @@ export function RunAnalysisButton({ onCompleted }: RunAnalysisButtonProps) {
     }
 
     const parsed = runAnalysisSchema.safeParse({
-      baseResumeId,
+      baseResumeId: baseResumeId.trim(),
       forceRegenerate,
     });
 

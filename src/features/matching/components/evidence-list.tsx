@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardHeader, CardTitle } from "@/shared/ui";
+import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/shared/ui";
 import type { AnalysisEvidenceItem } from "../types";
 
 interface EvidenceListProps {
@@ -28,9 +28,9 @@ export function EvidenceList({ evidence, onSelect }: EvidenceListProps) {
                     <p className="text-sm font-medium text-foreground">
                       {item.excerptText?.slice(0, 120) || "No excerpt available"}
                     </p>
-                    <Button variant="ghost" size="sm" className="shrink-0">
+                    <Badge variant="outline" className="shrink-0">
                       View
-                    </Button>
+                    </Badge>
                   </div>
                   <p className="mt-2 text-xs text-muted">
                     {item.evidenceSource} • {item.sourceEntityType}
