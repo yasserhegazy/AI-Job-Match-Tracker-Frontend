@@ -3,7 +3,7 @@ import type { JobSourceType } from "../types";
 export interface ListJobsRequest {
   search?: string;
   status?: string;
-  sourceType?: JobSourceType;
+  sourceType?: JobSourceType | "all";
 }
 
 export interface CreateJobRequest {

@@ -27,18 +27,21 @@ export function CoverLetterEditor({
   coverLetter,
   onUpdate,
 }: CoverLetterEditorProps) {
-  const [title, setTitle] = useState(coverLetter.title);
-  const [tone, setTone] = useState(coverLetter.tone || "professional");
-  const [content, setContent] = useState(coverLetter.contentText);
+  const [draft, setDraft] = useState({
+    id: coverLetter.id,
+    title: coverLetter.title,
+    tone: coverLetter.tone || "professional",
+    content: coverLetter.contentText,
+  });
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">(
     "idle",
   );
 
-  useEffect(() => {
-    setTitle(coverLetter.title);
-    setTone(coverLetter.tone || "professional");
-    setContent(coverLetter.contentText);
-  }, [coverLetter.id, coverLetter.title, coverLetter.tone, coverLetter.contentText]);
+  const title = draft.id === coverLetter.id ? draft.title : coverLetter.title;
+  const tone =
+    draft.id === coverLetter.id ? draft.tone : coverLetter.tone || "professional";
+  const content =
+    draft.id === coverLetter.id ? draft.content : coverLetter.contentText;
 
   useEffect(() => {
     if (
@@ -94,7 +97,14 @@ export function CoverLetterEditor({
           <Input
             id="cover-letter-title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) =>
+              setDraft({
+                id: coverLetter.id,
+                title: e.target.value,
+                tone,
+                content,
+              })
+            }
           />
         </div>
         <div className="space-y-2">
@@ -102,7 +112,14 @@ export function CoverLetterEditor({
           <ToneSelector
             id="cover-letter-tone"
             value={tone}
-            onChange={(nextTone) => setTone(nextTone)}
+            onChange={(nextTone) =>
+              setDraft({
+                id: coverLetter.id,
+                title,
+                tone: nextTone,
+                content,
+              })
+            }
           />
         </div>
         <div className="space-y-2">
@@ -110,7 +127,14 @@ export function CoverLetterEditor({
           <Textarea
             id="cover-letter-content"
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={(e) =>
+              setDraft({
+                id: coverLetter.id,
+                title,
+                tone,
+                content: e.target.value,
+              })
+            }
             rows={14}
           />
         </div>
