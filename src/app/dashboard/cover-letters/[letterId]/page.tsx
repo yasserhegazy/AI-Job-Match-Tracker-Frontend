@@ -1,11 +1,24 @@
 "use client";
 
-import { use, useEffect } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, FileText } from "lucide-react";
-import { Card, CardContent, FormMessage } from "@/shared/ui";
-import { Skeleton } from "@/shared/feedback/skeleton";
+import {
+  ExportButton,
+  ExportFormatSelector,
+  ExportStatusIndicator,
+  useExport,
+  useExportStatus,
+  type ExportFormat,
+} from "@/features/exports";
 import { CoverLetterEditor, useCoverLetter } from "@/features/generation";
+import { Card, CardContent, Button, FormMessage, Label } from "@/shared/ui";
+import { Skeleton } from "@/shared/feedback/skeleton";
+import { useToast } from "@/shared/ui/toast";
+
+function toFileName(letterId: string, format: ExportFormat) {
+  return `cover_letter_${letterId}.${format}`;
+}
 
 export default function CoverLetterDetailPage({
   params,
@@ -13,12 +26,48 @@ export default function CoverLetterDetailPage({
   params: Promise<{ letterId: string }>;
 }) {
   const { letterId } = use(params);
+  const { toast } = useToast();
+  const [format, setFormat] = useState<ExportFormat>("pdf");
+  const [taskId, setTaskId] = useState<string | null>(null);
+  const { status, error: statusError } = useExportStatus({
+    taskId,
+    enabled: !!taskId,
+  });
+  const { downloadExport, downloading } = useExport();
+  const handledTaskRef = useRef<string | null>(null);
   const { coverLetter, loading, error, fetchCoverLetter, updateCoverLetter } =
     useCoverLetter();
 
   useEffect(() => {
     fetchCoverLetter(letterId);
   }, [fetchCoverLetter, letterId]);
+
+  useEffect(() => {
+    if (!status || handledTaskRef.current === status.id) return;
+
+    if (status.status === "failed") {
+      handledTaskRef.current = status.id;
+      toast("Cover letter export failed", "error");
+      return;
+    }
+
+    if (status.status === "completed" && (status.artifactId || status.downloadUrl)) {
+      handledTaskRef.current = status.id;
+      void (async () => {
+        const ok = await downloadExport(
+          {
+            artifactId: status.artifactId ?? undefined,
+            url: status.downloadUrl ?? undefined,
+          },
+          toFileName(letterId, format),
+        );
+        toast(
+          ok ? "Cover letter export downloaded" : "Failed to download export",
+          ok ? "success" : "error",
+        );
+      })();
+    }
+  }, [downloadExport, format, letterId, status, toast]);
 
   if (loading && !coverLetter) {
     return (
@@ -64,6 +113,63 @@ export default function CoverLetterDetailPage({
         coverLetter={coverLetter}
         onUpdate={(data) => updateCoverLetter(letterId, data)}
       />
+
+      <Card>
+        <CardContent className="space-y-4 py-5">
+          <div className="flex items-center gap-2 text-foreground">
+            <FileText className="h-5 w-5" />
+            <h2 className="font-semibold">Export this cover letter</h2>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-[220px_1fr] sm:items-end">
+            <div className="space-y-2">
+              <Label htmlFor="cover-letter-export-format">Format</Label>
+              <ExportFormatSelector
+                id="cover-letter-export-format"
+                value={format}
+                onChange={setFormat}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <ExportButton
+                payload={{
+                  resourceType: "cover_letter",
+                  resourceId: letterId,
+                  format,
+                }}
+                onRequested={(nextTaskId) => setTaskId(nextTaskId)}
+              />
+              <Button
+                variant="secondary"
+                disabled={
+                  downloading ||
+                  status?.status !== "completed" ||
+                  (!status.artifactId && !status.downloadUrl)
+                }
+                onClick={async () => {
+                  if (!status) return;
+                  const ok = await downloadExport(
+                    {
+                      artifactId: status.artifactId ?? undefined,
+                      url: status.downloadUrl ?? undefined,
+                    },
+                    toFileName(letterId, format),
+                  );
+                  toast(
+                    ok ? "Export downloaded" : "Failed to download export",
+                    ok ? "success" : "error",
+                  );
+                }}
+              >
+                {downloading ? "Downloading..." : "Download Export"}
+              </Button>
+              <ExportStatusIndicator status={status ?? undefined} />
+            </div>
+          </div>
+
+          {statusError ? <FormMessage>{statusError}</FormMessage> : null}
+        </CardContent>
+      </Card>
 
       {error ? <FormMessage>{error}</FormMessage> : null}
     </div>
