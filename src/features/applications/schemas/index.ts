@@ -7,7 +7,7 @@ export const createApplicationSchema = z.object({
   location: z.string().max(255).optional(),
   jobUrl: z.string().url("Enter a valid URL").optional().or(z.literal("")),
   salaryRange: z.string().max(255).optional(),
-  appliedAt: z.iso.datetime().optional(),
+  appliedAt: z.string().optional(),
   source: z.string().max(255).optional(),
 });
 

@@ -20,16 +20,14 @@ export function useApplications() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchApplications = useCallback(async () => {
+  const fetchApplications = useCallback(async (): Promise<void> => {
     setLoading(true);
     setError(null);
     try {
       const data = await applicationsService.list();
       setApplications(data);
-      return data;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load applications");
-      return [];
     } finally {
       setLoading(false);
     }

@@ -147,9 +147,7 @@ export default function ProfilePage() {
         <TabsContent value="basics">
           <ProfileBasicsForm
             profile={profile}
-            onSaved={(updated) => {
-              fetchProfile();
-            }}
+            onSaved={fetchProfile}
           />
         </TabsContent>
 

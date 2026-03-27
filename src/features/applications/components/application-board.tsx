@@ -32,7 +32,7 @@ interface ApplicationBoardProps {
   loading?: boolean;
   error?: string | null;
   statusUpdating?: boolean;
-  onRefresh: () => Promise<void> | void;
+  onRefresh: () => Promise<unknown> | void;
   onFiltersChange: (next: Partial<ApplicationsFilters>) => void;
   onViewModeChange: (mode: ApplicationsViewMode) => void;
   onStatusChange: (
