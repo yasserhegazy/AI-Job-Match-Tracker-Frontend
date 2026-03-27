@@ -132,7 +132,10 @@ export function ApplicationDetail({
                         initialValue={note.content}
                         submitLabel="Save"
                         submitting={notesSaving}
-                        onSubmit={(content) => onEditNote(note.id, content)}
+                        onSubmit={async (content) => {
+                          await onEditNote(note.id, content);
+                          setEditingNoteId(null);
+                        }}
                         onCancel={() => setEditingNoteId(null)}
                       />
                     ) : (

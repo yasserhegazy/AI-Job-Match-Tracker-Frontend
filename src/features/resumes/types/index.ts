@@ -11,7 +11,6 @@ export interface Resume {
 
 export interface ResumeDetail extends Resume {
   archivedAt: string | null;
-  checksum: string;
 }
 
 export interface ParseRun {

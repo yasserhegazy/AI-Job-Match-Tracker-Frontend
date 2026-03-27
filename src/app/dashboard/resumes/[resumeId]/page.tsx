@@ -9,7 +9,6 @@ import {
   FileText,
   Calendar,
   HardDrive,
-  Hash,
   Eye,
 } from "lucide-react";
 import { resumeService } from "@/features/resumes";
@@ -184,12 +183,6 @@ export default function ResumeDetailPage({
                 <div className="flex items-center gap-2 text-muted">
                   <Calendar className="h-3.5 w-3.5 shrink-0" />
                   <span>{formatDate(resume.uploadedAt)}</span>
-                </div>
-                <div className="flex items-center gap-2 text-muted">
-                  <Hash className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate font-mono text-xs">
-                    {resume.checksum.slice(0, 12)}...
-                  </span>
                 </div>
               </div>
             </div>
