@@ -4,13 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/core/utils/cn";
 import { LogoutButton } from "@/features/auth/components/logout-button";
-import { LayoutDashboard, User, FileText, Menu, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  User,
+  FileText,
+  Sparkles,
+  Mail,
+  Menu,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/profile", label: "Profile", icon: User },
   { href: "/dashboard/resumes", label: "Resumes", icon: FileText },
+  { href: "/dashboard/resume-versions", label: "Resume Versions", icon: Sparkles },
+  { href: "/dashboard/cover-letters", label: "Cover Letters", icon: Mail },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -24,7 +34,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Top Bar */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="flex h-14 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
@@ -51,7 +60,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex">
-        {/* Sidebar - Desktop */}
         <aside className="hidden sm:flex w-56 shrink-0 flex-col border-r border-border bg-background min-h-[calc(100vh-3.5rem)]">
           <nav className="flex flex-col gap-1 p-3">
             {navItems.map((item) => (
@@ -72,7 +80,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </nav>
         </aside>
 
-        {/* Sidebar - Mobile Overlay */}
         {mobileOpen && (
           <div className="fixed inset-0 z-30 sm:hidden">
             <div
@@ -102,7 +109,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Main Content */}
         <main className="flex-1 px-4 py-8 sm:px-6 max-w-5xl mx-auto w-full">
           {children}
         </main>
